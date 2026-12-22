@@ -1,0 +1,1 @@
+{"name":"supplychainiq-local-check","private":true,"description":"Optional, single-user embedded PostgreSQL verification only","dependencies":{"@electric-sql/pglite":"0.6.3"}}

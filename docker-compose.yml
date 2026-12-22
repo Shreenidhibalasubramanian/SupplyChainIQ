@@ -1,0 +1,66 @@
+x-database: &database
+  POSTGRES_DB: ${POSTGRES_DB:-supplychainiq}
+  POSTGRES_USER: ${POSTGRES_USER:-supplychain}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/configure.py before starting Compose}
+
+x-client: &client
+  <<: *database
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+
+services:
+  db:
+    image: postgres:16
+    environment: *database
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - warehouse:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  pipeline:
+    build: .
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    command: ["python", "-m", "src.pipeline"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *client
+      DATA_MODE: ${DATA_MODE:-olist}
+      FORECAST_HORIZON: ${FORECAST_HORIZON:-14}
+      SERVICE_Z: ${SERVICE_Z:-1.65}
+    volumes:
+      - ./data:/app/data
+      - ./data/raw:/app/data/raw:ro
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      pipeline:
+        condition: service_completed_successfully
+    environment: *client
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4).close()"
+      interval: 10s
+      timeout: 6s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  warehouse:

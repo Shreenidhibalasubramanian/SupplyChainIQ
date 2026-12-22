@@ -1,0 +1,10 @@
+{
+  "name": "SupplyChainIQ",
+  "dataColors": ["#007F70", "#506ACE", "#C3781E", "#B73747", "#49B3A5", "#3A5168", "#8BCFC5", "#9E79C8"],
+  "background": "#FFFFFF",
+  "foreground": "#122335",
+  "tableAccent": "#007F70",
+  "good": "#007F70",
+  "neutral": "#C3781E",
+  "bad": "#B73747"
+}

@@ -1,0 +1,106 @@
+{
+  "engine": "PostgreSQL 19.0 (PGlite 0.6.3) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit",
+  "meta": {
+    "source": "olist",
+    "as_of": "2018-08-29",
+    "loaded_at": "2026-12-22T16:15:48.321073Z",
+    "service_z": 1.65,
+    "horizon": 14
+  },
+  "requests": {
+    "/health": 200,
+    "/products": 200,
+    "/analytics/overview": 200,
+    "/analytics/product-performance": 200,
+    "/analytics/sales-trends": 200,
+    "/forecast/06edb72f1e0c64b14c5b79353f7abea3": 200,
+    "/inventory/status": 200,
+    "/inventory/recommendations": 200,
+    "/suppliers/performance": 200,
+    "/docs": 200,
+    "/openapi.json": 200,
+    "/": 200
+  },
+  "sql_rows": [
+    1,
+    1,
+    23,
+    27,
+    10,
+    281,
+    5,
+    6,
+    6
+  ],
+  "gold": {
+    "run_info": 1,
+    "dim_date": 742,
+    "dim_category": 74,
+    "dim_product": 32951,
+    "dim_seller": 3095,
+    "dim_customer": 99441,
+    "fact_orders": 96478,
+    "fact_order_items": 110197,
+    "fact_daily_demand": 92587,
+    "fact_purchase_demand": 94590,
+    "fact_monthly_demand": 60881,
+    "fact_forecast": 465514,
+    "forecast_metrics": 6,
+    "dim_supplier": 6,
+    "fact_supplier_delivery": 72,
+    "fact_inventory_snapshot": 32951,
+    "fact_replenishment": 32951,
+    "v_overview": 1,
+    "v_monthly_sales": 23,
+    "v_category_performance": 74,
+    "v_product_performance": 32951,
+    "v_seller_performance": 2970,
+    "v_region": 27,
+    "v_supplier_performance": 6,
+    "v_growth": 23,
+    "v_order_context": 96478
+  },
+  "checks": {
+    "source_sales": true,
+    "sales_rollups": true,
+    "gross_units": true,
+    "prediction_coverage": true,
+    "planning_math": true,
+    "one_plan_per_sku": true
+  },
+  "overview": {
+    "revenue": 13221498.11,
+    "orders": 96478,
+    "units": 110197,
+    "average_order_value": 137.04,
+    "avg_delivery_days": 12.558217098051806,
+    "late_pct": 6.7730900798175595
+  },
+  "inventory": [
+    {
+      "stock_status": "critical",
+      "products": 1813,
+      "suggested": 2990
+    },
+    {
+      "stock_status": "excess",
+      "products": 13871,
+      "suggested": 0
+    },
+    {
+      "stock_status": "healthy",
+      "products": 14075,
+      "suggested": 0
+    },
+    {
+      "stock_status": "insufficient_data",
+      "products": 2612,
+      "suggested": null
+    },
+    {
+      "stock_status": "reorder_soon",
+      "products": 580,
+      "suggested": 900
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+<svg role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360">
+<title id="title">Delivered merchandise sales by month</title>
+<desc id="desc">Olist sales in Brazil from September 2016 through 29 August 2018. November 2017 led with R$987,765.37. November 2016 has no recorded sales month.</desc>
+<rect width="1100" height="360" rx="14" fill="#f3f8f8"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#172f44">
+<text x="35" y="38" font-size="21" font-weight="700">Delivered merchandise by purchase month</text>
+<text x="35" y="61" font-size="14" fill="#475f72">Brazilian reais, excluding freight</text>
+<text x="1060" y="38" text-anchor="end" font-size="14" font-weight="700" fill="#007668">OLIST   /   BRAZIL</text>
+<path d="M92 279H1060" stroke="#d3e2e4"/><text x="78" y="284" font-size="13" text-anchor="end" fill="#475f72">0</text>
+<path d="M92 233H1060" stroke="#d3e2e4"/><text x="78" y="238" font-size="13" text-anchor="end" fill="#475f72">250k</text>
+<path d="M92 187H1060" stroke="#d3e2e4"/><text x="78" y="192" font-size="13" text-anchor="end" fill="#475f72">500k</text>
+<path d="M92 141H1060" stroke="#d3e2e4"/><text x="78" y="146" font-size="13" text-anchor="end" fill="#475f72">750k</text>
+<path d="M92 95H1060" stroke="#d3e2e4"/><text x="78" y="100" font-size="13" text-anchor="end" fill="#475f72">1m</text>
+<rect x="97.0" y="278.98" width="28" height="0.02" rx="2" fill="#168b7b"><title>Sep 2016 · R$134.97</title></rect>
+<text x="111.0" y="301" font-size="13" text-anchor="middle" fill="#475f72">Sep 2016</text>
+<rect x="137.25" y="271.58" width="28" height="7.42" rx="2" fill="#168b7b"><title>Oct 2016 · R$40,325.11</title></rect>
+<text x="191.5" y="269" font-size="11" text-anchor="middle" fill="#607587">n/a</text>
+<rect x="217.75" y="279.00" width="28" height="0.00" rx="2" fill="#168b7b"><title>Dec 2016 · R$10.90</title></rect>
+<rect x="258.0" y="258.43" width="28" height="20.57" rx="2" fill="#168b7b"><title>Jan 2017 · R$111,798.36</title></rect>
+<text x="272.0" y="301" font-size="13" text-anchor="middle" fill="#475f72">Jan 2017</text>
+<rect x="298.25" y="235.90" width="28" height="43.10" rx="2" fill="#168b7b"><title>Feb 2017 · R$234,223.40</title></rect>
+<rect x="338.5" y="212.91" width="28" height="66.09" rx="2" fill="#168b7b"><title>Mar 2017 · R$359,198.85</title></rect>
+<rect x="378.75" y="216.32" width="28" height="62.68" rx="2" fill="#168b7b"><title>Apr 2017 · R$340,669.68</title></rect>
+<rect x="419.0" y="188.96" width="28" height="90.04" rx="2" fill="#168b7b"><title>May 2017 · R$489,338.25</title></rect>
+<text x="433.0" y="301" font-size="13" text-anchor="middle" fill="#475f72">May 2017</text>
+<rect x="459.25" y="201.37" width="28" height="77.63" rx="2" fill="#168b7b"><title>Jun 2017 · R$421,923.37</title></rect>
+<rect x="499.5" y="190.38" width="28" height="88.62" rx="2" fill="#168b7b"><title>Jul 2017 · R$481,604.52</title></rect>
+<rect x="539.75" y="176.94" width="28" height="102.06" rx="2" fill="#168b7b"><title>Aug 2017 · R$554,699.70</title></rect>
+<rect x="580.0" y="167.24" width="28" height="111.76" rx="2" fill="#168b7b"><title>Sep 2017 · R$607,399.67</title></rect>
+<text x="594.0" y="301" font-size="13" text-anchor="middle" fill="#475f72">Sep 2017</text>
+<rect x="620.25" y="159.72" width="28" height="119.28" rx="2" fill="#168b7b"><title>Oct 2017 · R$648,247.65</title></rect>
+<rect x="660.5" y="97.25" width="28" height="181.75" rx="2" fill="#253c74"><title>Nov 2017 · R$987,765.37</title></rect>
+<rect x="700.75" y="145.41" width="28" height="133.59" rx="2" fill="#168b7b"><title>Dec 2017 · R$726,033.19</title></rect>
+<rect x="741.0" y="108.87" width="28" height="170.13" rx="2" fill="#168b7b"><title>Jan 2018 · R$924,645.00</title></rect>
+<text x="755.0" y="301" font-size="13" text-anchor="middle" fill="#475f72">Jan 2018</text>
+<rect x="781.25" y="126.94" width="28" height="152.06" rx="2" fill="#168b7b"><title>Feb 2018 · R$826,437.13</title></rect>
+<rect x="821.5" y="103.58" width="28" height="175.42" rx="2" fill="#168b7b"><title>Mar 2018 · R$953,356.25</title></rect>
+<rect x="861.75" y="99.87" width="28" height="179.13" rx="2" fill="#168b7b"><title>Apr 2018 · R$973,534.09</title></rect>
+<rect x="902.0" y="99.13" width="28" height="179.87" rx="2" fill="#168b7b"><title>May 2018 · R$977,544.69</title></rect>
+<text x="916.0" y="301" font-size="13" text-anchor="middle" fill="#475f72">May 2018</text>
+<rect x="942.25" y="121.48" width="28" height="157.52" rx="2" fill="#168b7b"><title>Jun 2018 · R$856,077.86</title></rect>
+<rect x="982.5" y="119.30" width="28" height="159.70" rx="2" fill="#168b7b"><title>Jul 2018 · R$867,953.46</title></rect>
+<rect x="1022.75" y="124.70" width="28" height="154.30" rx="2" fill="#90bfb8"><title>Aug 2018 · R$838,576.64</title></rect>
+<text x="1036.75" y="301" font-size="13" text-anchor="middle" fill="#475f72">Aug 2018</text>
+<text x="675" y="84" font-size="14" font-weight="700" fill="#253c74" text-anchor="middle">Nov 2017 · R$987,765</text>
+<text x="35" y="337" font-size="13" fill="#475f72">No delivered lines in November 2016. The final month runs through 29 August 2018.</text>
+<text x="1060" y="337" font-size="13" fill="#475f72" text-anchor="end">Source · gold.v_monthly_sales</text>
+</g></svg>

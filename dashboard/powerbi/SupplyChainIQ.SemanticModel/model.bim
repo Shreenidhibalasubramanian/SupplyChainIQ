@@ -1,0 +1,2010 @@
+{
+  "name": "SupplyChainIQ",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "expressions": [
+      {
+        "name": "GoldFolder",
+        "kind": "m",
+        "expression": "\"C:\\SupplyChainIQ\\data\\processed\\gold\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Text"
+          }
+        ]
+      },
+      {
+        "name": "Gold",
+        "kind": "m",
+        "expression": [
+          "// Create a text parameter called GoldFolder, for example C:\\SupplyChainIQ\\data\\processed\\gold.",
+          "// Paste this entire definition into a blank query named Gold. A table query is = Gold(\"dim_date\").",
+          "(tableName as text) as table =>",
+          "let",
+          "    allowed = {",
+          "        \"run_info\", \"dim_date\", \"dim_category\", \"dim_product\", \"dim_customer\", \"dim_seller\",",
+          "        \"dim_supplier\", \"fact_orders\", \"fact_order_items\", \"fact_daily_demand\",",
+          "        \"fact_monthly_demand\", \"fact_purchase_demand\", \"fact_forecast\", \"forecast_metrics\",",
+          "        \"fact_inventory_snapshot\", \"fact_replenishment\", \"fact_supplier_delivery\"",
+          "    },",
+          "    filename = if List.Contains(allowed, tableName)",
+          "        then Text.TrimEnd(GoldFolder, {\"\\\", \"/\"}) & \"\\\" & tableName & \".csv\"",
+          "        else error \"Use a listed Gold table name without its extension.\",",
+          "    source = Csv.Document(File.Contents(filename),",
+          "        [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+          "    headers = Table.PromoteHeaders(source, [PromoteAllScalars=true]),",
+          "    columns = Table.ColumnNames(headers),",
+          "    clean = Table.ReplaceValue(headers, \"\", null, Replacer.ReplaceValue, columns),",
+          "    dateFields = {\"as_of\",\"calendar_date\",\"month_start\",\"purchase_date\",\"delivered_date\",",
+          "        \"estimated_date\",\"demand_date\",\"forecast_date\",\"snapshot_date\",\"ordered_date\",",
+          "        \"received_date\",\"expected_date\"},",
+          "    integers = {\"year\",\"month\",\"day_of_week\",\"lead_time_days\",\"order_item_id\",\"units\",",
+          "        \"actual_units\",\"observations\",\"on_hand\",\"on_order\",\"backorders\",\"inventory_position\",",
+          "        \"observed_days\",\"reorder_quantity\",\"horizon\"},",
+          "    decimals = {\"weight_g\",\"delivery_days\",\"predicted_units\",\"mae\",\"rmse\",\"wape\",\"avg_daily_demand\",",
+          "        \"demand_std\",\"forecast_units\",\"safety_stock\",\"reorder_point\",\"days_remaining\",\"service_z\"},",
+          "    currency = {\"price\",\"freight_value\",\"revenue\"},",
+          "    booleans = {\"is_late\",\"is_selected\",\"is_simulated\"},",
+          "    logicalValue = (x as any) as nullable logical =>",
+          "        if x = null then null",
+          "        else if List.Contains({\"true\",\"t\",\"1\"}, Text.Lower(Text.From(x))) then true",
+          "        else if List.Contains({\"false\",\"f\",\"0\"}, Text.Lower(Text.From(x))) then false",
+          "        else error \"Unrecognised Boolean value\",",
+          "    flags = Table.TransformColumns(clean,",
+          "        List.Transform(List.Intersect({columns,booleans}), each {_,logicalValue,type nullable logical})),",
+          "    fieldType = (name as text) =>",
+          "        if List.Contains(dateFields,name) then type date",
+          "        else if List.Contains(integers,name) then Int64.Type",
+          "        else if List.Contains(decimals,name) then type number",
+          "        else if List.Contains(currency,name) then Currency.Type",
+          "        else type text,",
+          "    result = Table.TransformColumnTypes(flags,",
+          "        List.Transform(List.Difference(columns,booleans), each {_,fieldType(_)}), \"en-US\")",
+          "in",
+          "    result"
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Function"
+          }
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "name": "run_info",
+        "description": "Current snapshot and DAX measures. The timestamp retains its UTC offset.",
+        "lineageTag": "ffebeee7-2a7f-52f7-ac72-82e132671e46",
+        "columns": [
+          {
+            "name": "source",
+            "dataType": "string",
+            "sourceColumn": "source",
+            "lineageTag": "6202c4c9-ddb8-53eb-be4e-017b2c124c59",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "as_of",
+            "dataType": "dateTime",
+            "sourceColumn": "as_of",
+            "lineageTag": "5e7e816c-8bea-52d2-a3bf-3f3f858fcd5d",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "loaded_at",
+            "dataType": "string",
+            "sourceColumn": "loaded_at",
+            "lineageTag": "e9bed99a-b030-5cb2-a580-0c87d1578ab0",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "service_z",
+            "dataType": "double",
+            "sourceColumn": "service_z",
+            "lineageTag": "8529696d-01c9-5c6c-8f0f-5575e62de4b9",
+            "summarizeBy": "none",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "horizon",
+            "dataType": "int64",
+            "sourceColumn": "horizon",
+            "lineageTag": "98298d31-5b21-5fde-a292-60375c9d6506",
+            "summarizeBy": "none",
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "run_info",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"run_info\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Data source",
+            "displayFolder": "Report context",
+            "expression": [
+              "IF(SELECTEDVALUE(run_info[source]) = \"olist\", \"Olist sales\", \"Synthetic demo\") &",
+              "\" | Through \" & FORMAT(MAX(run_info[as_of]), \"dd MMM yyyy\")"
+            ],
+            "lineageTag": "d3ef928b-c9dd-55cf-89d1-51957d128d0e"
+          },
+          {
+            "name": "Planning source",
+            "displayFolder": "Report context",
+            "expression": [
+              "[Data source] & \" | Simulated inventory and suppliers\""
+            ],
+            "lineageTag": "b9f8d7b8-1a97-5d37-86fd-41eb78d2ec86"
+          },
+          {
+            "name": "Report window",
+            "displayFolder": "Report context",
+            "expression": [
+              "IF(MAX(dim_date[calendar_date]) >= MAX(run_info[as_of]) - 90, 1, 0)"
+            ],
+            "lineageTag": "c05415ca-0b2e-57f4-a6a4-17f9f45e35d2",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Selected product",
+            "displayFolder": "Report context",
+            "expression": [
+              "SELECTEDVALUE(dim_product[product_id], \"Multiple products\")"
+            ],
+            "lineageTag": "34dd575e-d466-5582-a4c1-cd79b3f9b10f"
+          },
+          {
+            "name": "Revenue",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "SUM(fact_order_items[price])"
+            ],
+            "lineageTag": "cff27b8f-e493-53a9-bce1-d6ca0d6e598e",
+            "formatString": "\"R$\" #,0.00"
+          },
+          {
+            "name": "Orders",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "DISTINCTCOUNT(fact_order_items[order_id])"
+            ],
+            "lineageTag": "a2609d87-eb70-596f-8415-64acecef2e5f",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Units sold",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "COUNTROWS(fact_order_items)"
+            ],
+            "lineageTag": "a4bef17e-d590-5a17-974e-2b497ad1e381",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average order value",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "DIVIDE([Revenue], [Orders])"
+            ],
+            "lineageTag": "d5bdaef1-ffa9-5e19-9faf-9e00bb2f7525",
+            "formatString": "\"R$\" #,0.00"
+          },
+          {
+            "name": "Average delivery days",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "AVERAGE(fact_orders[delivery_days])"
+            ],
+            "lineageTag": "2e1447ac-5558-50df-96f7-ee28672f9a07",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Late orders rate",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "VAR Eligible = COUNTROWS(FILTER(fact_orders, NOT ISBLANK(fact_orders[is_late])))",
+              "VAR LateRows = COUNTROWS(FILTER(fact_orders, fact_orders[is_late] == TRUE()))",
+              "RETURN DIVIDE(COALESCE(LateRows, 0), Eligible)"
+            ],
+            "lineageTag": "51e3ceb9-97fe-5ecb-bbeb-3fcadd8b7fec",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Delivered demand",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "SUM(fact_daily_demand[units])"
+            ],
+            "lineageTag": "81f4d303-9f7a-5a26-9fd6-370f3e1dcfb5",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Product units",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "COALESCE([Units sold], 0)"
+            ],
+            "lineageTag": "37d8b783-30b5-5251-b3fb-361a5643e1e4",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Volume rank",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "RANKX(ALLSELECTED(dim_product[product_id]), [Product units], , DESC, DENSE)"
+            ],
+            "lineageTag": "0b769da4-f3f9-53e9-9f94-97f9915f73b8",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Slow rank",
+            "displayFolder": "Delivered merchandise",
+            "expression": [
+              "RANKX(ALLSELECTED(dim_product[product_id]), [Product units], , ASC, DENSE)"
+            ],
+            "lineageTag": "e6976199-dea0-5a4f-9db0-ad914caae517",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Gross units",
+            "displayFolder": "Gross demand",
+            "expression": [
+              "SUM(fact_purchase_demand[units])"
+            ],
+            "lineageTag": "13396a48-053c-5914-a6c9-d0e5775a0e80",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Observed gross units",
+            "displayFolder": "Gross demand",
+            "expression": [
+              "VAR DayAtAxis = SELECTEDVALUE(dim_date[calendar_date])",
+              "VAR FirstSale =",
+              "    CALCULATE(MIN(fact_purchase_demand[demand_date]), REMOVEFILTERS(dim_date))",
+              "VAR Cutoff = MAX(run_info[as_of])",
+              "RETURN",
+              "    IF(",
+              "        ISBLANK(DayAtAxis),",
+              "        [Gross units],",
+              "        IF(NOT ISBLANK(FirstSale) && DayAtAxis >= FirstSale && DayAtAxis <= Cutoff,",
+              "           COALESCE([Gross units], 0))",
+              "    )"
+            ],
+            "lineageTag": "8c82b032-7bcc-5dbb-8e04-67080e001c4c",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Future units",
+            "displayFolder": "Gross demand",
+            "expression": [
+              "CALCULATE(",
+              "    SUM(fact_forecast[predicted_units]),",
+              "    fact_forecast[split] = \"future\",",
+              "    fact_forecast[is_selected] = TRUE()",
+              ")"
+            ],
+            "lineageTag": "d2bd1728-6067-5678-9640-cfd427684912",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Backtest actual",
+            "displayFolder": "Gross demand",
+            "expression": [
+              "CALCULATE(",
+              "    SUM(fact_forecast[actual_units]),",
+              "    fact_forecast[split] IN {\"validation\",\"test\"},",
+              "    fact_forecast[is_selected] = TRUE()",
+              ")"
+            ],
+            "lineageTag": "fcbc335e-331a-5974-8ddd-ac793106c259",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Backtest prediction",
+            "displayFolder": "Gross demand",
+            "expression": [
+              "CALCULATE(",
+              "    SUM(fact_forecast[predicted_units]),",
+              "    fact_forecast[split] IN {\"validation\",\"test\"},",
+              "    fact_forecast[is_selected] = TRUE()",
+              ")"
+            ],
+            "lineageTag": "12c4d9bf-19c9-57e0-b370-6a0d21c14563",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Cohort MAE",
+            "displayFolder": "Gross demand",
+            "expression": [
+              "IF(COUNTROWS(forecast_metrics) = 1, SELECTEDVALUE(forecast_metrics[mae]))"
+            ],
+            "lineageTag": "18d43c7c-e861-5e21-96cb-9e496ecafff6",
+            "formatString": "#,0.000"
+          },
+          {
+            "name": "Cohort RMSE",
+            "displayFolder": "Gross demand",
+            "expression": [
+              "IF(COUNTROWS(forecast_metrics) = 1, SELECTEDVALUE(forecast_metrics[rmse]))"
+            ],
+            "lineageTag": "724806d3-395e-5206-96bd-7cb9a4ff5894",
+            "formatString": "#,0.000"
+          },
+          {
+            "name": "Cohort WAPE",
+            "displayFolder": "Gross demand",
+            "expression": [
+              "IF(COUNTROWS(forecast_metrics) = 1, SELECTEDVALUE(forecast_metrics[wape]))"
+            ],
+            "lineageTag": "5d1c6cd6-03c5-5143-858b-80b5bf097d80",
+            "formatString": "0.0%"
+          },
+          {
+            "name": "Stock products",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "COUNTROWS(fact_replenishment)"
+            ],
+            "lineageTag": "32276765-bc78-5c5d-8b17-64f4800bc8bf",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Critical products",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "COALESCE(CALCULATE([Stock products], KEEPFILTERS(fact_replenishment[stock_status] = \"critical\")), 0)"
+            ],
+            "lineageTag": "c624b0c8-7e49-5593-ab07-8e8705bf374c",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Reorder soon",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "COALESCE(CALCULATE([Stock products], KEEPFILTERS(fact_replenishment[stock_status] = \"reorder_soon\")), 0)"
+            ],
+            "lineageTag": "c7312e70-d407-5633-a31a-ca556a63ddc7",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Unscored products",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "COALESCE(CALCULATE([Stock products], KEEPFILTERS(fact_replenishment[stock_status] = \"insufficient_data\")), 0)"
+            ],
+            "lineageTag": "8ccf6b24-69ed-5eff-93ce-f64a7dfe2aab",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Buy units",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "SUM(fact_replenishment[reorder_quantity])"
+            ],
+            "lineageTag": "c0a73a2f-8e0e-5528-959c-1384c2769fe2",
+            "formatString": "#,0"
+          },
+          {
+            "name": "On hand",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "IF([Stock products] > 0, SUM(fact_inventory_snapshot[on_hand]))"
+            ],
+            "lineageTag": "acf6f5ec-8db5-5da8-bde8-3897af925d9e",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Position",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "IF([Stock products] > 0, SUM(fact_inventory_snapshot[inventory_position]))"
+            ],
+            "lineageTag": "e5866f27-d9e3-54bd-972c-0b02d7cdb480",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Safety stock",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "IF(HASONEVALUE(dim_product[product_id]), SELECTEDVALUE(fact_replenishment[safety_stock]))"
+            ],
+            "lineageTag": "68a71607-4f24-5070-871d-9b98577b26d1",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Reorder point",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "IF(HASONEVALUE(dim_product[product_id]), SELECTEDVALUE(fact_replenishment[reorder_point]))"
+            ],
+            "lineageTag": "40d5f698-fd3a-5ed2-8ecb-cdfb67774692",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Days remaining",
+            "displayFolder": "Simulated inventory",
+            "expression": [
+              "IF(HASONEVALUE(dim_product[product_id]), SELECTEDVALUE(fact_replenishment[days_remaining]))"
+            ],
+            "lineageTag": "fe49408d-b7bf-53c2-ae72-72faa00f484b",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Receipts",
+            "displayFolder": "Simulated supplier performance",
+            "expression": [
+              "COUNTROWS(fact_supplier_delivery)"
+            ],
+            "lineageTag": "02b7c04a-1413-51b6-89c4-608c57252847",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Average lead days",
+            "displayFolder": "Simulated supplier performance",
+            "expression": [
+              "AVERAGEX(",
+              "    fact_supplier_delivery,",
+              "    DATEDIFF(fact_supplier_delivery[ordered_date], fact_supplier_delivery[received_date], DAY)",
+              ")"
+            ],
+            "lineageTag": "1050c72b-a5e1-56b3-82c3-96cda519090e",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Planned lead days",
+            "displayFolder": "Simulated supplier performance",
+            "expression": [
+              "AVERAGEX(",
+              "    fact_supplier_delivery,",
+              "    DATEDIFF(fact_supplier_delivery[ordered_date], fact_supplier_delivery[expected_date], DAY)",
+              ")"
+            ],
+            "lineageTag": "75c5afc1-5417-51ef-b738-c1180fd6b335",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Late receipts",
+            "displayFolder": "Simulated supplier performance",
+            "expression": [
+              "COALESCE(",
+              "    COUNTROWS(FILTER(fact_supplier_delivery, fact_supplier_delivery[received_date] > fact_supplier_delivery[expected_date])),",
+              "    0",
+              ")"
+            ],
+            "lineageTag": "1073b2fb-31a2-500a-9092-a74a3fdbea1c",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Late receipts rate",
+            "displayFolder": "Simulated supplier performance",
+            "expression": [
+              "DIVIDE([Late receipts], [Receipts])"
+            ],
+            "lineageTag": "6338d737-65f8-53a6-8470-e318b80e95e9",
+            "formatString": "0.0%"
+          }
+        ]
+      },
+      {
+        "name": "dim_date",
+        "description": "Continuous calendar from the first month of history to the end of the forecast horizon.",
+        "lineageTag": "d39c1394-166c-53c6-8c09-2cb998e7aefb",
+        "columns": [
+          {
+            "name": "calendar_date",
+            "dataType": "dateTime",
+            "sourceColumn": "calendar_date",
+            "lineageTag": "cc988c3d-c9c1-5b27-ba19-1b25a33344ca",
+            "summarizeBy": "none",
+            "isKey": true,
+            "isNullable": false,
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "month_start",
+            "dataType": "dateTime",
+            "sourceColumn": "month_start",
+            "lineageTag": "1b4dc2bb-c781-507a-aef7-bb0e7afa0c17",
+            "summarizeBy": "none",
+            "formatString": "MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "year",
+            "dataType": "int64",
+            "sourceColumn": "year",
+            "lineageTag": "04db4b00-f3dc-5af9-becf-836337e59244",
+            "summarizeBy": "none",
+            "formatString": "0"
+          },
+          {
+            "name": "month",
+            "dataType": "int64",
+            "sourceColumn": "month",
+            "lineageTag": "ee7d1e92-fe1e-5ebc-8f33-43625754dfeb",
+            "summarizeBy": "none",
+            "formatString": "0"
+          },
+          {
+            "name": "day_of_week",
+            "dataType": "int64",
+            "sourceColumn": "day_of_week",
+            "lineageTag": "e9b70832-d9a3-5a76-bccd-018865114a33",
+            "summarizeBy": "none",
+            "formatString": "0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_date",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"dim_date\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "dim_category",
+        "description": "One product category per identifier.",
+        "lineageTag": "1d050935-1845-5979-a4ff-deea588b74f3",
+        "columns": [
+          {
+            "name": "category_id",
+            "dataType": "string",
+            "sourceColumn": "category_id",
+            "lineageTag": "ee0f970f-cda2-5550-8083-ada5240af88c",
+            "summarizeBy": "none",
+            "isKey": true,
+            "isNullable": false
+          },
+          {
+            "name": "category_name",
+            "dataType": "string",
+            "sourceColumn": "category_name",
+            "lineageTag": "473a8392-1840-5bee-88ba-5145902b2bde",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_category",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"dim_category\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "dim_product",
+        "description": "One catalog item per identifier. Focus product flags one SKU with backtest observations.",
+        "lineageTag": "726a79e0-3072-581d-8390-091acfcf1d99",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "sourceColumn": "product_id",
+            "lineageTag": "47de5695-953c-564f-bdde-2aa2431808cb",
+            "summarizeBy": "none",
+            "isKey": true,
+            "isNullable": false
+          },
+          {
+            "name": "category_id",
+            "dataType": "string",
+            "sourceColumn": "category_id",
+            "lineageTag": "05185cae-4734-5f5b-b7e7-71328cb0294c",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "category_name",
+            "dataType": "string",
+            "sourceColumn": "category_name",
+            "lineageTag": "5d23d74d-0965-535e-86ab-74fa768848db",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "weight_g",
+            "dataType": "double",
+            "sourceColumn": "weight_g",
+            "lineageTag": "7e738a82-4097-51ae-8743-3c8b67e95fb6",
+            "summarizeBy": "none",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "Focus product",
+            "dataType": "string",
+            "sourceColumn": "Focus product",
+            "lineageTag": "fc55325b-140c-599d-8577-2c3d0ac98ccb",
+            "summarizeBy": "none",
+            "description": "Featured SKU represents the product with the most test-period actual units among selected forecasts. Ties use ascending product ID."
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_product",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Products = Gold(\"dim_product\"),",
+                "    Forecast = Gold(\"fact_forecast\"),",
+                "    Holdout = Table.SelectRows(Forecast, each [split] = \"test\" and [is_selected]),",
+                "    Volumes = Table.Group(Holdout, {\"product_id\"}, {{\"Units\", each List.Sum([actual_units]), Int64.Type}}),",
+                "    Ranked = Table.Sort(Volumes, {{\"Units\", Order.Descending}, {\"product_id\", Order.Ascending}}),",
+                "    Featured = if Table.IsEmpty(Ranked) then null else Ranked{0}[product_id],",
+                "    Labels = Table.AddColumn(Products, \"Focus product\", each if [product_id] = Featured then \"Featured SKU\" else [product_id], type text)",
+                "in",
+                "    Labels"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "dim_customer",
+        "description": "Delivery location per order customer. Unique customer ID can span orders.",
+        "lineageTag": "ac5cf41d-2c11-57ab-803f-158d5e04df80",
+        "columns": [
+          {
+            "name": "customer_id",
+            "dataType": "string",
+            "sourceColumn": "customer_id",
+            "lineageTag": "90720526-4651-510a-b386-0955b83f75b1",
+            "summarizeBy": "none",
+            "isKey": true,
+            "isNullable": false
+          },
+          {
+            "name": "customer_unique_id",
+            "dataType": "string",
+            "sourceColumn": "customer_unique_id",
+            "lineageTag": "f348c411-5409-5ef6-b090-cb9d1228afa6",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "city",
+            "dataType": "string",
+            "sourceColumn": "city",
+            "lineageTag": "b4a877bd-15a6-59ce-ba38-eaceb9c3eba7",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "state",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "lineageTag": "9a415e52-b6db-55da-bd24-4dd875b1a79d",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "zip_prefix",
+            "dataType": "string",
+            "sourceColumn": "zip_prefix",
+            "lineageTag": "e0919851-fc23-53e5-a4f3-6d87bb29ba84",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_customer",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"dim_customer\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "dim_seller",
+        "description": "Marketplace sellers. Simulated suppliers are maintained separately.",
+        "lineageTag": "6c99ffaa-0810-5d46-a7e2-f9caa2370ace",
+        "columns": [
+          {
+            "name": "seller_id",
+            "dataType": "string",
+            "sourceColumn": "seller_id",
+            "lineageTag": "d496821d-c4d4-5cfe-a244-0c3cdb2de95c",
+            "summarizeBy": "none",
+            "isKey": true,
+            "isNullable": false
+          },
+          {
+            "name": "city",
+            "dataType": "string",
+            "sourceColumn": "city",
+            "lineageTag": "a2116993-a9ea-5084-9b11-7ab164959b95",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "state",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "lineageTag": "0343ae7c-b420-5f38-9906-87a5fc7c7e5f",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "zip_prefix",
+            "dataType": "string",
+            "sourceColumn": "zip_prefix",
+            "lineageTag": "dca1b5b7-7d00-59c7-92c2-73081cc9d5a1",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_seller",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"dim_seller\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "dim_supplier",
+        "description": "Simulated supplier identities and contractual lead times.",
+        "lineageTag": "94380c1e-534f-5363-9ac2-29d9d416eaa9",
+        "columns": [
+          {
+            "name": "supplier_id",
+            "dataType": "string",
+            "sourceColumn": "supplier_id",
+            "lineageTag": "1619db05-70a8-58df-ab93-d16421716508",
+            "summarizeBy": "none",
+            "isKey": true,
+            "isNullable": false
+          },
+          {
+            "name": "supplier_name",
+            "dataType": "string",
+            "sourceColumn": "supplier_name",
+            "lineageTag": "daa84814-b09d-52e9-ac8e-954d772394f2",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "lead_time_days",
+            "dataType": "int64",
+            "sourceColumn": "lead_time_days",
+            "lineageTag": "c5788094-3cf6-5647-8231-56877d2fb439",
+            "summarizeBy": "none",
+            "formatString": "#,0"
+          },
+          {
+            "name": "is_simulated",
+            "dataType": "boolean",
+            "sourceColumn": "is_simulated",
+            "lineageTag": "6c25b996-0e8c-5a1f-92de-ec6299038f69",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dim_supplier",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"dim_supplier\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "fact_orders",
+        "description": "Delivered orders at basket grain. Delivery measures respond to date and customer filters.",
+        "lineageTag": "cbeee7e4-52da-5113-8b4e-63fbb55fbac2",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "sourceColumn": "order_id",
+            "lineageTag": "8cc09970-1720-556a-acf2-85e6f2b622a4",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_id",
+            "dataType": "string",
+            "sourceColumn": "customer_id",
+            "lineageTag": "90abec09-7ed2-52b0-a030-c273f0788323",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_date",
+            "dataType": "dateTime",
+            "sourceColumn": "purchase_date",
+            "lineageTag": "742b3581-d5ca-5ce8-b94b-fc12d6075f2a",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "delivered_date",
+            "dataType": "dateTime",
+            "sourceColumn": "delivered_date",
+            "lineageTag": "8ee2a4dd-d975-5d50-8d97-307ca1871f3d",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "estimated_date",
+            "dataType": "dateTime",
+            "sourceColumn": "estimated_date",
+            "lineageTag": "5f60fb69-b5ee-51ef-bcea-b4b437f1f9a4",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "delivery_days",
+            "dataType": "double",
+            "sourceColumn": "delivery_days",
+            "lineageTag": "370a8f78-a9f9-57c6-8571-9ee24a7b244c",
+            "summarizeBy": "none",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "is_late",
+            "dataType": "boolean",
+            "sourceColumn": "is_late",
+            "lineageTag": "60be95a3-056a-5261-8ba1-5d45c7c02959",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "revenue",
+            "dataType": "decimal",
+            "sourceColumn": "revenue",
+            "lineageTag": "afc6f0c0-47fe-56e7-b704-02f33604be4a",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0.00"
+          },
+          {
+            "name": "units",
+            "dataType": "int64",
+            "sourceColumn": "units",
+            "lineageTag": "c5d815a6-bc48-57d5-827d-4380e868a391",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_orders",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"fact_orders\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "fact_order_items",
+        "description": "Delivered item lines. Merchandise revenue excludes freight.",
+        "lineageTag": "7c6b41d1-be70-5472-94e5-0c40fa22ca5e",
+        "columns": [
+          {
+            "name": "order_id",
+            "dataType": "string",
+            "sourceColumn": "order_id",
+            "lineageTag": "c7d7a29c-fe8c-55b9-b215-d2cf1f7bd76b",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_item_id",
+            "dataType": "int64",
+            "sourceColumn": "order_item_id",
+            "lineageTag": "83f50167-5076-5777-b35b-a7265ca355be",
+            "summarizeBy": "none",
+            "formatString": "0"
+          },
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "sourceColumn": "product_id",
+            "lineageTag": "7b52fd2f-8072-5d94-9d18-33dc6aeec2c7",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "seller_id",
+            "dataType": "string",
+            "sourceColumn": "seller_id",
+            "lineageTag": "af5652f8-6fc8-5d41-a6c9-2b5495b339d2",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_id",
+            "dataType": "string",
+            "sourceColumn": "customer_id",
+            "lineageTag": "8e53375c-1dbd-560c-b7b3-b0bb43b1289d",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "purchase_date",
+            "dataType": "dateTime",
+            "sourceColumn": "purchase_date",
+            "lineageTag": "c14f60dd-b33b-549b-b4d8-1b741a589b34",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "price",
+            "dataType": "decimal",
+            "sourceColumn": "price",
+            "lineageTag": "3c16eca8-a7d4-57c2-b611-de778214dbaf",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0.00"
+          },
+          {
+            "name": "freight_value",
+            "dataType": "decimal",
+            "sourceColumn": "freight_value",
+            "lineageTag": "18fa36c0-c7ae-588d-8130-2783711e0ca2",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_order_items",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"fact_order_items\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "fact_daily_demand",
+        "description": "Delivered sales per product and purchase date.",
+        "lineageTag": "8fe9180e-6e0e-517c-86ac-ff8c18da78dc",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "sourceColumn": "product_id",
+            "lineageTag": "ce20f075-4626-5d59-8dfd-fcc805cba734",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "demand_date",
+            "dataType": "dateTime",
+            "sourceColumn": "demand_date",
+            "lineageTag": "7dda3b31-f5e1-59f6-9b9b-67932783dd28",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "units",
+            "dataType": "int64",
+            "sourceColumn": "units",
+            "lineageTag": "3d0a7cc1-c4d5-565d-a971-7f5f9ac0457c",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          },
+          {
+            "name": "revenue",
+            "dataType": "decimal",
+            "sourceColumn": "revenue",
+            "lineageTag": "bb84b4c5-9791-57c0-bd13-28669d3e0213",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_daily_demand",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"fact_daily_demand\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "fact_monthly_demand",
+        "description": "Delivered sales per product and calendar month. Filter on whole months.",
+        "lineageTag": "98013823-4d6a-5adf-a23e-3bc5a53fd79d",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "sourceColumn": "product_id",
+            "lineageTag": "c7d284ff-cd5b-597c-94bb-09427d53834b",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "month_start",
+            "dataType": "dateTime",
+            "sourceColumn": "month_start",
+            "lineageTag": "02d1b176-51be-50b8-a0e0-40000a97d4d5",
+            "summarizeBy": "none",
+            "formatString": "MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "units",
+            "dataType": "int64",
+            "sourceColumn": "units",
+            "lineageTag": "1f50e89e-32e6-5213-b84f-5e2ea227675f",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          },
+          {
+            "name": "revenue",
+            "dataType": "decimal",
+            "sourceColumn": "revenue",
+            "lineageTag": "1e5b6078-475f-5678-947a-fc6d784f077e",
+            "summarizeBy": "sum",
+            "formatString": "\"R$\" #,0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_monthly_demand",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"fact_monthly_demand\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "fact_purchase_demand",
+        "description": "Gross purchases per product and day, including purchases subsequently cancelled.",
+        "lineageTag": "c8e2d248-1e73-5f1d-a4bb-a1c28dfbb870",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "sourceColumn": "product_id",
+            "lineageTag": "b3301c5e-52b2-5c9c-b7d7-4a2dd3b349a2",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "demand_date",
+            "dataType": "dateTime",
+            "sourceColumn": "demand_date",
+            "lineageTag": "c17dc273-56fc-5864-af10-4ca6165bd38e",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "units",
+            "dataType": "int64",
+            "sourceColumn": "units",
+            "lineageTag": "cb6cc840-232f-5201-9535-ce8c3c6e59d3",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_purchase_demand",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"fact_purchase_demand\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "fact_forecast",
+        "description": "Daily predictions per product, model and split. Use selected rows to avoid duplicating actuals.",
+        "lineageTag": "fb2e9495-1918-5f41-9c69-afce967b31a2",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "sourceColumn": "product_id",
+            "lineageTag": "60535e93-41aa-572e-a9de-6673fc99781b",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "forecast_date",
+            "dataType": "dateTime",
+            "sourceColumn": "forecast_date",
+            "lineageTag": "1916ca10-6a8f-5368-a653-12aae1a52afd",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "model",
+            "dataType": "string",
+            "sourceColumn": "model",
+            "lineageTag": "b9a3a080-1fa9-57bc-b0eb-7ba22f8d7774",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "split",
+            "dataType": "string",
+            "sourceColumn": "split",
+            "lineageTag": "eed946bb-4df1-55eb-a1cd-b869b8e45682",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "predicted_units",
+            "dataType": "double",
+            "sourceColumn": "predicted_units",
+            "lineageTag": "098ccfb8-175a-564a-84a0-28535eb22a20",
+            "summarizeBy": "none",
+            "formatString": "#,0.000"
+          },
+          {
+            "name": "actual_units",
+            "dataType": "int64",
+            "sourceColumn": "actual_units",
+            "lineageTag": "74ecbe68-8335-5eb7-9d54-ed8e54aaaff1",
+            "summarizeBy": "none",
+            "formatString": "#,0"
+          },
+          {
+            "name": "is_selected",
+            "dataType": "boolean",
+            "sourceColumn": "is_selected",
+            "lineageTag": "c452bd19-34ea-5b79-8593-0254fc8a5ddf",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_forecast",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"fact_forecast\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "forecast_metrics",
+        "description": "Evaluation cohort scores at model and split grain. Product slicers do not filter this table.",
+        "lineageTag": "98fa2a60-b582-5fd7-9911-f0c41870decc",
+        "columns": [
+          {
+            "name": "model",
+            "dataType": "string",
+            "sourceColumn": "model",
+            "lineageTag": "bf1e4dfb-fcf1-59eb-8269-00f5283e88f9",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "split",
+            "dataType": "string",
+            "sourceColumn": "split",
+            "lineageTag": "2ea7c024-d608-5516-9718-f8481ee64d6c",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "observations",
+            "dataType": "int64",
+            "sourceColumn": "observations",
+            "lineageTag": "7082d18e-ec56-591a-b283-75f1d3d494bd",
+            "summarizeBy": "none",
+            "formatString": "#,0"
+          },
+          {
+            "name": "mae",
+            "dataType": "double",
+            "sourceColumn": "mae",
+            "lineageTag": "83c54c12-471a-55f3-a8fa-c9bffe85b2db",
+            "summarizeBy": "none",
+            "formatString": "#,0.000"
+          },
+          {
+            "name": "rmse",
+            "dataType": "double",
+            "sourceColumn": "rmse",
+            "lineageTag": "64b35abf-2714-5a9f-8896-d78f7ebdd3d7",
+            "summarizeBy": "none",
+            "formatString": "#,0.000"
+          },
+          {
+            "name": "wape",
+            "dataType": "double",
+            "sourceColumn": "wape",
+            "lineageTag": "c3f302a9-1650-584b-90b7-14ad75a69f8f",
+            "summarizeBy": "none",
+            "formatString": "0.0%"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "forecast_metrics",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"forecast_metrics\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "fact_inventory_snapshot",
+        "description": "Simulated stock quantities and assigned supplier per product at the reporting date.",
+        "lineageTag": "bf678c0c-6a32-589b-825b-6ef729b61a06",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "sourceColumn": "product_id",
+            "lineageTag": "eebbd3f9-546b-543e-a8c7-00b749c85824",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "snapshot_date",
+            "dataType": "dateTime",
+            "sourceColumn": "snapshot_date",
+            "lineageTag": "e70025d9-e58c-5477-96ba-f29769b417dc",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "supplier_id",
+            "dataType": "string",
+            "sourceColumn": "supplier_id",
+            "lineageTag": "acb1c90a-d573-5a65-be95-86ce339ffe09",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "on_hand",
+            "dataType": "int64",
+            "sourceColumn": "on_hand",
+            "lineageTag": "bbf98667-9797-5264-927d-ddaf5613ad79",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          },
+          {
+            "name": "on_order",
+            "dataType": "int64",
+            "sourceColumn": "on_order",
+            "lineageTag": "482f105b-394b-5b37-8790-77b63b40bd68",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          },
+          {
+            "name": "backorders",
+            "dataType": "int64",
+            "sourceColumn": "backorders",
+            "lineageTag": "c093e4ed-fa19-5e28-8acc-29b4ebcff79f",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          },
+          {
+            "name": "inventory_position",
+            "dataType": "int64",
+            "sourceColumn": "inventory_position",
+            "lineageTag": "671d3c26-2004-5755-ba02-9b8bd5f558a7",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          },
+          {
+            "name": "is_simulated",
+            "dataType": "boolean",
+            "sourceColumn": "is_simulated",
+            "lineageTag": "6ae5139f-d41b-5a0c-a151-680bf689a4e0",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_inventory_snapshot",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"fact_inventory_snapshot\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "fact_replenishment",
+        "description": "Simulated replenishment recommendations. Missing thresholds indicate insufficient history.",
+        "lineageTag": "37d59acd-e7ef-5580-9383-2372a7abbce3",
+        "columns": [
+          {
+            "name": "product_id",
+            "dataType": "string",
+            "sourceColumn": "product_id",
+            "lineageTag": "90c93b2e-a4aa-5752-a6a5-c2120b9046df",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "snapshot_date",
+            "dataType": "dateTime",
+            "sourceColumn": "snapshot_date",
+            "lineageTag": "5101b20e-72e3-580b-88fc-0b6b544ccbb3",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "observed_days",
+            "dataType": "int64",
+            "sourceColumn": "observed_days",
+            "lineageTag": "4cd0f000-4fe8-5c9a-b65b-d977ba03ca9a",
+            "summarizeBy": "none",
+            "formatString": "#,0"
+          },
+          {
+            "name": "avg_daily_demand",
+            "dataType": "double",
+            "sourceColumn": "avg_daily_demand",
+            "lineageTag": "1ea698a6-abd5-5e07-b9f9-59306d278cb7",
+            "summarizeBy": "none",
+            "formatString": "#,0.000"
+          },
+          {
+            "name": "demand_std",
+            "dataType": "double",
+            "sourceColumn": "demand_std",
+            "lineageTag": "904c4ea5-57c7-5f40-983d-6bcc232ee4e0",
+            "summarizeBy": "none",
+            "formatString": "#,0.000"
+          },
+          {
+            "name": "forecast_units",
+            "dataType": "double",
+            "sourceColumn": "forecast_units",
+            "lineageTag": "0da0c813-76a9-5060-a0aa-23ab157cf7a9",
+            "summarizeBy": "none",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "lead_time_days",
+            "dataType": "int64",
+            "sourceColumn": "lead_time_days",
+            "lineageTag": "7f3ec9a3-12ad-5fe7-be25-e15cc3b6319c",
+            "summarizeBy": "none",
+            "formatString": "#,0"
+          },
+          {
+            "name": "safety_stock",
+            "dataType": "double",
+            "sourceColumn": "safety_stock",
+            "lineageTag": "43cdddee-563b-5a0c-bb2e-7bc0ae225b72",
+            "summarizeBy": "none",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "reorder_point",
+            "dataType": "double",
+            "sourceColumn": "reorder_point",
+            "lineageTag": "fbfda53d-7065-5cd5-9154-310e5709a572",
+            "summarizeBy": "none",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "days_remaining",
+            "dataType": "double",
+            "sourceColumn": "days_remaining",
+            "lineageTag": "a37d4ce8-a56f-5fa1-9712-d6732a585b08",
+            "summarizeBy": "none",
+            "formatString": "#,0.00"
+          },
+          {
+            "name": "reorder_quantity",
+            "dataType": "int64",
+            "sourceColumn": "reorder_quantity",
+            "lineageTag": "e6571c83-3803-5737-9cf2-aae7c086aa59",
+            "summarizeBy": "sum",
+            "formatString": "#,0"
+          },
+          {
+            "name": "stock_status",
+            "dataType": "string",
+            "sourceColumn": "stock_status",
+            "lineageTag": "b917f8b7-9020-5f6c-9310-f295ab3afc8a",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "is_simulated",
+            "dataType": "boolean",
+            "sourceColumn": "is_simulated",
+            "lineageTag": "e60752ff-a260-5402-9ef8-1471d976dc27",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_replenishment",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"fact_replenishment\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "fact_supplier_delivery",
+        "description": "Simulated purchase receipts with expected and actual arrival dates.",
+        "lineageTag": "8521fad7-d6e6-509e-a3bd-09cefc6db274",
+        "columns": [
+          {
+            "name": "delivery_id",
+            "dataType": "string",
+            "sourceColumn": "delivery_id",
+            "lineageTag": "daa008d9-8c78-582a-8971-d7163ea3679d",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "supplier_id",
+            "dataType": "string",
+            "sourceColumn": "supplier_id",
+            "lineageTag": "d8014dac-fa59-5061-b6d6-d60ca102b9e4",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "ordered_date",
+            "dataType": "dateTime",
+            "sourceColumn": "ordered_date",
+            "lineageTag": "087a288e-ef2b-5507-9754-2fcb137ad191",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "expected_date",
+            "dataType": "dateTime",
+            "sourceColumn": "expected_date",
+            "lineageTag": "389efc42-0dee-53bb-be77-fc2091dcd617",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "received_date",
+            "dataType": "dateTime",
+            "sourceColumn": "received_date",
+            "lineageTag": "7a90d35c-999c-5e63-b5f2-2195689cf6da",
+            "summarizeBy": "none",
+            "formatString": "dd MMM yyyy",
+            "annotations": [
+              {
+                "name": "UnderlyingDateTimeDataType",
+                "value": "Date"
+              }
+            ]
+          },
+          {
+            "name": "is_simulated",
+            "dataType": "boolean",
+            "sourceColumn": "is_simulated",
+            "lineageTag": "9bad3a84-5291-522d-87c0-eb953cf76b4c",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fact_supplier_delivery",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "Gold(\"fact_supplier_delivery\")"
+              ]
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "c02d3813-447f-5682-9c89-0747b4a46de3",
+        "type": "singleColumn",
+        "fromTable": "dim_product",
+        "fromColumn": "category_id",
+        "fromCardinality": "many",
+        "toTable": "dim_category",
+        "toColumn": "category_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "4f81e037-66a0-522d-bfb3-ebe2f09f4851",
+        "type": "singleColumn",
+        "fromTable": "fact_order_items",
+        "fromColumn": "product_id",
+        "fromCardinality": "many",
+        "toTable": "dim_product",
+        "toColumn": "product_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "438c3a36-eaf4-529c-89e3-f04a66063deb",
+        "type": "singleColumn",
+        "fromTable": "fact_daily_demand",
+        "fromColumn": "product_id",
+        "fromCardinality": "many",
+        "toTable": "dim_product",
+        "toColumn": "product_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "2f8d70c9-b082-50cd-bf54-04a3c3725272",
+        "type": "singleColumn",
+        "fromTable": "fact_monthly_demand",
+        "fromColumn": "product_id",
+        "fromCardinality": "many",
+        "toTable": "dim_product",
+        "toColumn": "product_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "3af14f34-50ed-50c7-8c9d-0a3cf8353fed",
+        "type": "singleColumn",
+        "fromTable": "fact_purchase_demand",
+        "fromColumn": "product_id",
+        "fromCardinality": "many",
+        "toTable": "dim_product",
+        "toColumn": "product_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "90ba8e28-b161-5104-a31b-76c4cfdd5e53",
+        "type": "singleColumn",
+        "fromTable": "fact_forecast",
+        "fromColumn": "product_id",
+        "fromCardinality": "many",
+        "toTable": "dim_product",
+        "toColumn": "product_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "f93e5429-8f9b-5f67-a97b-d8b0e11b2e64",
+        "type": "singleColumn",
+        "fromTable": "fact_inventory_snapshot",
+        "fromColumn": "product_id",
+        "fromCardinality": "many",
+        "toTable": "dim_product",
+        "toColumn": "product_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "0647a85e-f348-5adf-b9fe-89800ff39a42",
+        "type": "singleColumn",
+        "fromTable": "fact_replenishment",
+        "fromColumn": "product_id",
+        "fromCardinality": "many",
+        "toTable": "dim_product",
+        "toColumn": "product_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "a8d99293-6d51-582f-8f12-a62f42d45599",
+        "type": "singleColumn",
+        "fromTable": "fact_orders",
+        "fromColumn": "customer_id",
+        "fromCardinality": "many",
+        "toTable": "dim_customer",
+        "toColumn": "customer_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "9eb7ea0f-9866-58c1-bfa3-ca193b257ea6",
+        "type": "singleColumn",
+        "fromTable": "fact_order_items",
+        "fromColumn": "customer_id",
+        "fromCardinality": "many",
+        "toTable": "dim_customer",
+        "toColumn": "customer_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "15eeb240-7fbf-5dff-a66e-257ba80d7abb",
+        "type": "singleColumn",
+        "fromTable": "fact_order_items",
+        "fromColumn": "seller_id",
+        "fromCardinality": "many",
+        "toTable": "dim_seller",
+        "toColumn": "seller_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "c9aa7811-b73a-51a0-94cc-5e3137f1347e",
+        "type": "singleColumn",
+        "fromTable": "fact_supplier_delivery",
+        "fromColumn": "supplier_id",
+        "fromCardinality": "many",
+        "toTable": "dim_supplier",
+        "toColumn": "supplier_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "4d67d8c0-e21a-57d1-8489-066d8f372030",
+        "type": "singleColumn",
+        "fromTable": "fact_inventory_snapshot",
+        "fromColumn": "supplier_id",
+        "fromCardinality": "many",
+        "toTable": "dim_supplier",
+        "toColumn": "supplier_id",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "fe302917-7486-511e-aa8b-ffee5c2212ad",
+        "type": "singleColumn",
+        "fromTable": "fact_orders",
+        "fromColumn": "purchase_date",
+        "fromCardinality": "many",
+        "toTable": "dim_date",
+        "toColumn": "calendar_date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "23aac0b8-6ef5-50ce-80da-51dd296856cf",
+        "type": "singleColumn",
+        "fromTable": "fact_order_items",
+        "fromColumn": "purchase_date",
+        "fromCardinality": "many",
+        "toTable": "dim_date",
+        "toColumn": "calendar_date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "85623937-4d53-51d2-a7c4-e5625d310740",
+        "type": "singleColumn",
+        "fromTable": "fact_daily_demand",
+        "fromColumn": "demand_date",
+        "fromCardinality": "many",
+        "toTable": "dim_date",
+        "toColumn": "calendar_date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "db0d0a22-feeb-58cd-93be-f416de283ca1",
+        "type": "singleColumn",
+        "fromTable": "fact_monthly_demand",
+        "fromColumn": "month_start",
+        "fromCardinality": "many",
+        "toTable": "dim_date",
+        "toColumn": "calendar_date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "d23423e3-022b-5ec9-9527-cec96e6ace62",
+        "type": "singleColumn",
+        "fromTable": "fact_purchase_demand",
+        "fromColumn": "demand_date",
+        "fromCardinality": "many",
+        "toTable": "dim_date",
+        "toColumn": "calendar_date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "2c2c91ce-c7a6-5559-8f07-4fc17d9083eb",
+        "type": "singleColumn",
+        "fromTable": "fact_forecast",
+        "fromColumn": "forecast_date",
+        "fromCardinality": "many",
+        "toTable": "dim_date",
+        "toColumn": "calendar_date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "bf5bf1b9-b4e2-5c6c-8239-3e3713c832cf",
+        "type": "singleColumn",
+        "fromTable": "fact_inventory_snapshot",
+        "fromColumn": "snapshot_date",
+        "fromCardinality": "many",
+        "toTable": "dim_date",
+        "toColumn": "calendar_date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "0ea99284-08dc-582c-81cd-c5006ce4fabf",
+        "type": "singleColumn",
+        "fromTable": "fact_replenishment",
+        "fromColumn": "snapshot_date",
+        "fromCardinality": "many",
+        "toTable": "dim_date",
+        "toColumn": "calendar_date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      },
+      {
+        "name": "353c4cfb-c566-55a4-8b6c-fafcc2cc460e",
+        "type": "singleColumn",
+        "fromTable": "fact_supplier_delivery",
+        "fromColumn": "received_date",
+        "fromCardinality": "many",
+        "toTable": "dim_date",
+        "toColumn": "calendar_date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": true
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"GoldFolder\",\"Gold\",\"run_info\",\"dim_date\",\"dim_category\",\"dim_product\",\"dim_customer\",\"dim_seller\",\"dim_supplier\",\"fact_orders\",\"fact_order_items\",\"fact_daily_demand\",\"fact_monthly_demand\",\"fact_purchase_demand\",\"fact_forecast\",\"forecast_metrics\",\"fact_inventory_snapshot\",\"fact_replenishment\",\"fact_supplier_delivery\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ]
+  }
+}

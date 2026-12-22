@@ -1,0 +1,212 @@
+[
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 1,
+    "statement": 1,
+    "returned_rows": 2
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 2,
+    "statement": 1,
+    "returned_rows": 2
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 3,
+    "statement": 1,
+    "returned_rows": 5
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 4,
+    "statement": 1,
+    "returned_rows": 23
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 5,
+    "statement": 1,
+    "returned_rows": 8
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 6,
+    "statement": 1,
+    "returned_rows": 5
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 6,
+    "statement": 2,
+    "returned_rows": 5
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 7,
+    "statement": 1,
+    "returned_rows": 10
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 8,
+    "statement": 1,
+    "returned_rows": 6
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 9,
+    "statement": 1,
+    "returned_rows": 1
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 10,
+    "statement": 1,
+    "returned_rows": 1
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 10,
+    "statement": 2,
+    "returned_rows": 1
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 10,
+    "statement": 3,
+    "returned_rows": 1
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 11,
+    "statement": 1,
+    "returned_rows": 1
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 11,
+    "statement": 2,
+    "returned_rows": 3
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 12,
+    "statement": 1,
+    "returned_rows": 3
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 13,
+    "statement": 1,
+    "returned_rows": 1
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 14,
+    "statement": 1,
+    "returned_rows": 0
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 15,
+    "statement": 1,
+    "returned_rows": 27
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 16,
+    "statement": 1,
+    "returned_rows": 10
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 17,
+    "statement": 1,
+    "returned_rows": 280
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 18,
+    "statement": 1,
+    "returned_rows": 28492
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 19,
+    "statement": 1,
+    "returned_rows": 24
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 20,
+    "statement": 1,
+    "returned_rows": 401
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 21,
+    "statement": 1,
+    "returned_rows": 3
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 22,
+    "statement": 1,
+    "returned_rows": 0
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 23,
+    "statement": 1,
+    "returned_rows": 2393
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 24,
+    "statement": 1,
+    "returned_rows": 0
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 25,
+    "statement": 1,
+    "returned_rows": 6
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 26,
+    "statement": 1,
+    "returned_rows": 1
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 27,
+    "statement": 1,
+    "returned_rows": 0
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 28,
+    "statement": 1,
+    "returned_rows": 1
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 28,
+    "statement": 2,
+    "returned_rows": 3
+  },
+  {
+    "document": "STUDY_GUIDE.md",
+    "block": 28,
+    "statement": 3,
+    "returned_rows": 5
+  },
+  {
+    "document": "DATA_DICTIONARY.md",
+    "block": 1,
+    "statement": 1,
+    "returned_rows": 247
+  }
+]

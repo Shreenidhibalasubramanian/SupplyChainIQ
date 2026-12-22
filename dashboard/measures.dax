@@ -1,0 +1,152 @@
+// Create one measure per block. The second line of a block may continue the first.
+// Keep all table names as shown. Format money as BRL and rates as percentages.
+
+// Report context
+Data source =
+IF(SELECTEDVALUE(run_info[source]) = "olist", "Olist sales", "Synthetic demo") &
+" | Through " & FORMAT(MAX(run_info[as_of]), "dd MMM yyyy")
+
+Planning source =
+[Data source] & " | Simulated inventory and suppliers"
+
+Report window =
+IF(MAX(dim_date[calendar_date]) >= MAX(run_info[as_of]) - 90, 1, 0)
+
+Selected product =
+SELECTEDVALUE(dim_product[product_id], "Multiple products")
+
+// Delivered merchandise
+Revenue =
+SUM(fact_order_items[price])
+
+Orders =
+DISTINCTCOUNT(fact_order_items[order_id])
+
+Units sold =
+COUNTROWS(fact_order_items)
+
+Average order value =
+DIVIDE([Revenue], [Orders])
+
+Average delivery days =
+AVERAGE(fact_orders[delivery_days])
+
+Late orders rate =
+VAR Eligible = COUNTROWS(FILTER(fact_orders, NOT ISBLANK(fact_orders[is_late])))
+VAR LateRows = COUNTROWS(FILTER(fact_orders, fact_orders[is_late] == TRUE()))
+RETURN DIVIDE(COALESCE(LateRows, 0), Eligible)
+
+Delivered demand =
+SUM(fact_daily_demand[units])
+
+Product units =
+COALESCE([Units sold], 0)
+
+Volume rank =
+RANKX(ALLSELECTED(dim_product[product_id]), [Product units], , DESC, DENSE)
+
+Slow rank =
+RANKX(ALLSELECTED(dim_product[product_id]), [Product units], , ASC, DENSE)
+
+// Gross demand, including purchases that were later cancelled
+Gross units =
+SUM(fact_purchase_demand[units])
+
+Observed gross units =
+VAR DayAtAxis = SELECTEDVALUE(dim_date[calendar_date])
+VAR FirstSale =
+    CALCULATE(MIN(fact_purchase_demand[demand_date]), REMOVEFILTERS(dim_date))
+VAR Cutoff = MAX(run_info[as_of])
+RETURN
+    IF(
+        ISBLANK(DayAtAxis),
+        [Gross units],
+        IF(NOT ISBLANK(FirstSale) && DayAtAxis >= FirstSale && DayAtAxis <= Cutoff,
+           COALESCE([Gross units], 0))
+    )
+
+Future units =
+CALCULATE(
+    SUM(fact_forecast[predicted_units]),
+    fact_forecast[split] = "future",
+    fact_forecast[is_selected] = TRUE()
+)
+
+Backtest actual =
+CALCULATE(
+    SUM(fact_forecast[actual_units]),
+    fact_forecast[split] IN {"validation","test"},
+    fact_forecast[is_selected] = TRUE()
+)
+
+Backtest prediction =
+CALCULATE(
+    SUM(fact_forecast[predicted_units]),
+    fact_forecast[split] IN {"validation","test"},
+    fact_forecast[is_selected] = TRUE()
+)
+
+Cohort MAE =
+IF(COUNTROWS(forecast_metrics) = 1, SELECTEDVALUE(forecast_metrics[mae]))
+
+Cohort RMSE =
+IF(COUNTROWS(forecast_metrics) = 1, SELECTEDVALUE(forecast_metrics[rmse]))
+
+Cohort WAPE =
+IF(COUNTROWS(forecast_metrics) = 1, SELECTEDVALUE(forecast_metrics[wape]))
+
+// Simulated inventory
+Stock products =
+COUNTROWS(fact_replenishment)
+
+Critical products =
+COALESCE(CALCULATE([Stock products], KEEPFILTERS(fact_replenishment[stock_status] = "critical")), 0)
+
+Reorder soon =
+COALESCE(CALCULATE([Stock products], KEEPFILTERS(fact_replenishment[stock_status] = "reorder_soon")), 0)
+
+Unscored products =
+COALESCE(CALCULATE([Stock products], KEEPFILTERS(fact_replenishment[stock_status] = "insufficient_data")), 0)
+
+Buy units =
+SUM(fact_replenishment[reorder_quantity])
+
+On hand =
+IF([Stock products] > 0, SUM(fact_inventory_snapshot[on_hand]))
+
+Position =
+IF([Stock products] > 0, SUM(fact_inventory_snapshot[inventory_position]))
+
+Safety stock =
+IF(HASONEVALUE(dim_product[product_id]), SELECTEDVALUE(fact_replenishment[safety_stock]))
+
+Reorder point =
+IF(HASONEVALUE(dim_product[product_id]), SELECTEDVALUE(fact_replenishment[reorder_point]))
+
+Days remaining =
+IF(HASONEVALUE(dim_product[product_id]), SELECTEDVALUE(fact_replenishment[days_remaining]))
+
+// Simulated supplier performance
+Receipts =
+COUNTROWS(fact_supplier_delivery)
+
+Average lead days =
+AVERAGEX(
+    fact_supplier_delivery,
+    DATEDIFF(fact_supplier_delivery[ordered_date], fact_supplier_delivery[received_date], DAY)
+)
+
+Planned lead days =
+AVERAGEX(
+    fact_supplier_delivery,
+    DATEDIFF(fact_supplier_delivery[ordered_date], fact_supplier_delivery[expected_date], DAY)
+)
+
+Late receipts =
+COALESCE(
+    COUNTROWS(FILTER(fact_supplier_delivery, fact_supplier_delivery[received_date] > fact_supplier_delivery[expected_date])),
+    0
+)
+
+Late receipts rate =
+DIVIDE([Late receipts], [Receipts])
